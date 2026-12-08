@@ -15,9 +15,17 @@ import {
   FiCheck,
   FiAlertCircle,
   FiX,
-  FiLock,
+  FiMail,
+  FiShield,
+  FiLogOut,
+  FiSend,
 } from 'react-icons/fi'
-import { usePortfolioCms, type DomainProject, type FreelancePackage, type PortfolioProfile } from '@/context/PortfolioCmsContext'
+import {
+  usePortfolioCms,
+  type DomainProject,
+  type FreelancePackage,
+  type PortfolioProfile,
+} from '@/context/PortfolioCmsContext'
 import { DOMAIN_TABS, type DomainId } from '@/data/rohitPortfolio'
 
 const BADGE_ICON_OPTIONS = ['layers', 'spark', 'target', 'doc', 'chart', 'shield', 'mobile', 'map']
@@ -46,23 +54,32 @@ function emptyProject(): DomainProject {
 }
 
 export default function AdminPage() {
-  const { data, loading, requiresPassword, saveCms } = usePortfolioCms()
+  const { data, loading, saveCms } = usePortfolioCms()
 
+  // Passwordless Email + OTP auth state
+  const [authChecking, setAuthChecking] = useState(true)
+  const [authenticated, setAuthenticated] = useState(false)
+  const [sessionEmail, setSessionEmail] = useState('')
+  const [maskedAdminEmail, setMaskedAdminEmail] = useState('')
+  const [loginEmail, setLoginEmail] = useState('')
+  const [otpStep, setOtpStep] = useState<'email' | 'otp'>('email')
+  const [otpCode, setOtpCode] = useState('')
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null)
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authError, setAuthError] = useState('')
+
+  // CMS Tabs & Editor state
   const [activeTab, setActiveTab] = useState<'projects' | 'profile' | 'freelance'>('projects')
   const [domainFilter, setDomainFilter] = useState<'all' | DomainId>('all')
-  const [adminPassword, setAdminPassword] = useState('')
   const [banner, setBanner] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
 
-  // Project modal/editor state
   const [editingProject, setEditingProject] = useState<DomainProject | null>(null)
   const [isNewProject, setIsNewProject] = useState(false)
   const [toolsInput, setToolsInput] = useState('')
   const [bulletsInput, setBulletsInput] = useState('')
 
-  // Profile form state
   const [profileForm, setProfileForm] = useState<PortfolioProfile>(data.profile)
-  // Freelance & Stack state
   const [packagesForm, setPackagesForm] = useState<FreelancePackage[]>(data.freelancePackages)
   const [stackInput, setStackInput] = useState(data.stack.join(', '))
 
@@ -72,6 +89,90 @@ export default function AdminPage() {
     setStackInput(data.stack.join(', '))
   }, [data])
 
+  useEffect(() => {
+    fetch('/api/admin/auth', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((json) => {
+        setAuthenticated(Boolean(json.authenticated))
+        setSessionEmail(json.email || '')
+        setMaskedAdminEmail(json.maskedEmail || '')
+      })
+      .catch(() => {})
+      .finally(() => setAuthChecking(false))
+  }, [])
+
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAuthBusy(true)
+    setAuthError('')
+    setDevOtpHint(null)
+
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send_otp', email: loginEmail }),
+      })
+      const json = await res.json()
+
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Could not send OTP')
+        return
+      }
+
+      if (json.devOtp) {
+        setDevOtpHint(json.devOtp)
+      }
+      setOtpStep('otp')
+      setOtpCode('')
+    } catch {
+      setAuthError('Network error while sending OTP')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAuthBusy(true)
+    setAuthError('')
+
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_otp', email: loginEmail, otp: otpCode }),
+      })
+      const json = await res.json()
+
+      if (!res.ok || !json.ok) {
+        setAuthError(json.error || 'Invalid OTP')
+        return
+      }
+
+      setAuthenticated(true)
+      setSessionEmail(json.email || loginEmail)
+      setDevOtpHint(null)
+    } catch {
+      setAuthError('Network error while verifying OTP')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    })
+    setAuthenticated(false)
+    setSessionEmail('')
+    setOtpStep('email')
+    setOtpCode('')
+    setDevOtpHint(null)
+  }
+
   const showToast = (type: 'ok' | 'err', text: string) => {
     setBanner({ type, text })
     setTimeout(() => setBanner(null), 5000)
@@ -79,7 +180,7 @@ export default function AdminPage() {
 
   const persist = async (patch: Parameters<typeof saveCms>[0], successMsg: string) => {
     setSaving(true)
-    const res = await saveCms(patch, adminPassword)
+    const res = await saveCms(patch)
     setSaving(false)
 
     if (!res.ok) {
@@ -193,6 +294,154 @@ export default function AdminPage() {
     URL.revokeObjectURL(url)
   }
 
+  if (authChecking) {
+    return (
+      <main className="min-h-screen bg-cream text-ink flex items-center justify-center p-6">
+        <div className="text-sm font-mono text-ink-muted">Checking admin session...</div>
+      </main>
+    )
+  }
+
+  // PASSWORDLESS EMAIL + OTP LOGIN SCREEN
+  if (!authenticated) {
+    return (
+      <main className="min-h-screen bg-cream text-ink flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md space-y-6">
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-terracotta transition-colors"
+            >
+              <FiArrowLeft className="w-4 h-4" />
+              <span>Back to portfolio</span>
+            </Link>
+            <span className="text-xs font-mono text-terracotta font-semibold">
+              Passwordless OTP
+            </span>
+          </div>
+
+          <div className="rounded-[28px] bg-cream-soft border border-cream-border p-7 sm:p-8 shadow-xl space-y-5">
+            <div>
+              <div className="w-11 h-11 rounded-2xl bg-terracotta-soft text-terracotta flex items-center justify-center mb-4">
+                <FiShield className="w-5 h-5" />
+              </div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+                Admin Sign In
+              </h1>
+              <p className="text-xs sm:text-sm text-ink-muted mt-1.5 leading-relaxed">
+                No saved passwords required. Enter your admin email ({maskedAdminEmail || 'ro***@gmail.com'}) to receive a one-time 6-digit OTP code.
+              </p>
+            </div>
+
+            {authError && (
+              <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-700 flex items-start gap-2">
+                <FiAlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            {otpStep === 'email' ? (
+              <form onSubmit={handleSendOtp} className="space-y-4">
+                <div>
+                  <label htmlFor="admin-email" className="block text-xs font-semibold text-ink mb-1.5">
+                    Admin Email
+                  </label>
+                  <div className="relative">
+                    <FiMail className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="admin-email"
+                      type="email"
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder={data.profile.email}
+                      className="w-full pl-10 pr-4 py-3 rounded-2xl bg-cream border border-cream-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="btn-terracotta w-full py-3 text-sm disabled:opacity-70"
+                >
+                  <FiSend className="w-4 h-4" />
+                  <span>{authBusy ? 'Sending OTP...' : 'Send OTP to Email'}</span>
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <div className="rounded-2xl bg-cream border border-cream-border px-4 py-2.5 flex items-center justify-between text-xs">
+                  <span className="text-ink-muted truncate">{loginEmail}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpStep('email')
+                      setAuthError('')
+                      setDevOtpHint(null)
+                    }}
+                    className="text-terracotta font-semibold hover:underline flex-shrink-0 ml-2"
+                  >
+                    Change
+                  </button>
+                </div>
+
+                {devOtpHint && (
+                  <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
+                    <p className="font-bold">Local Dev Mode (RESEND_API_KEY not set)</p>
+                    <p className="mt-0.5">
+                      Use this one-time code to log in:{' '}
+                      <code className="font-mono font-extrabold text-sm bg-white px-2 py-0.5 rounded border border-amber-300">
+                        {devOtpHint}
+                      </code>
+                    </p>
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="admin-otp" className="block text-xs font-semibold text-ink mb-1.5">
+                    6-Digit OTP Code
+                  </label>
+                  <input
+                    id="admin-otp"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="\d{6}"
+                    maxLength={6}
+                    required
+                    autoFocus
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    className="w-full px-4 py-3 rounded-2xl bg-cream border border-cream-border text-center font-mono text-xl tracking-[0.4em] font-bold text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={authBusy || otpCode.length !== 6}
+                  className="btn-terracotta w-full py-3 text-sm disabled:opacity-60"
+                >
+                  <FiCheck className="w-4 h-4" />
+                  <span>{authBusy ? 'Verifying...' : 'Verify OTP & Open CMS'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleSendOtp}
+                  className="w-full text-center text-xs font-semibold text-ink-muted hover:text-terracotta transition-colors"
+                >
+                  Didn&apos;t receive it? Resend OTP
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </main>
+    )
+  }
+
   const visibleProjects =
     domainFilter === 'all'
       ? data.projects
@@ -219,6 +468,12 @@ export default function AdminPage() {
               >
                 /resume
               </Link>
+              {sessionEmail && (
+                <>
+                  <span className="text-cream-border">•</span>
+                  <span className="text-xs font-mono text-emerald-700">{sessionEmail}</span>
+                </>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mt-2">
               Portfolio Admin CMS
@@ -245,25 +500,16 @@ export default function AdminPage() {
               <FiRotateCcw className="w-3.5 h-3.5" />
               <span>Reset Defaults</span>
             </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-espresso text-cream text-xs font-semibold hover:bg-espresso-deep transition-colors"
+            >
+              <FiLogOut className="w-3.5 h-3.5" />
+              <span>Sign out</span>
+            </button>
           </div>
         </header>
-
-        {/* Optional Admin Password Input */}
-        {requiresPassword && (
-          <div className="rounded-2xl bg-cream-soft border border-cream-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-              <FiLock className="text-terracotta w-4 h-4" />
-              <span>ADMIN_PASSWORD is enabled on this server. Enter passcode to save changes:</span>
-            </div>
-            <input
-              type="password"
-              value={adminPassword}
-              onChange={(e) => setAdminPassword(e.target.value)}
-              placeholder="Admin password"
-              className="px-3.5 py-2 rounded-xl bg-cream border border-cream-border text-xs text-ink focus:outline-none focus:border-terracotta sm:w-56"
-            />
-          </div>
-        )}
 
         {/* Status Toast */}
         {banner && (
@@ -314,9 +560,7 @@ export default function AdminPage() {
           )}
         </div>
 
-        {loading && (
-          <div className="text-xs text-ink-muted">Syncing latest CMS data...</div>
-        )}
+        {loading && <div className="text-xs text-ink-muted">Syncing latest CMS data...</div>}
 
         {/* TAB 1: PROJECTS MANAGER */}
         {activeTab === 'projects' && (

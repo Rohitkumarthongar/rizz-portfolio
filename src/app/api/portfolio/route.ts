@@ -5,27 +5,22 @@ import {
   writePortfolioCmsData,
   type PortfolioCmsData,
 } from '@/lib/portfolioStore'
+import { getAdminSessionFromCookies } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
 
-function isAuthorized(request: Request): boolean {
-  const requiredSecret = process.env.ADMIN_PASSWORD
-  if (!requiredSecret) return true
-  const provided = request.headers.get('x-admin-password')
-  return provided === requiredSecret
-}
-
 export async function GET() {
   const data = await readPortfolioCmsData()
-  return NextResponse.json({
-    ...data,
-    requiresPassword: Boolean(process.env.ADMIN_PASSWORD),
-  })
+  return NextResponse.json(data)
 }
 
 export async function PUT(request: Request) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ ok: false, error: 'Invalid admin password' }, { status: 401 })
+  const session = await getAdminSessionFromCookies()
+  if (!session.valid) {
+    return NextResponse.json(
+      { ok: false, error: 'Admin OTP login required to save changes.' },
+      { status: 401 }
+    )
   }
 
   try {

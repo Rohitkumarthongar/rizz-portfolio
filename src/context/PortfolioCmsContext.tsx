@@ -27,18 +27,15 @@ const LOCAL_STORAGE_KEY = 'rohit_portfolio_cms_v1'
 interface PortfolioCmsContextValue {
   data: PortfolioCmsData
   loading: boolean
-  requiresPassword: boolean
   refresh: () => Promise<void>
   saveCms: (
-    patch: Partial<PortfolioCmsData> & { reset?: boolean },
-    adminPassword?: string
+    patch: Partial<PortfolioCmsData> & { reset?: boolean }
   ) => Promise<{ ok: boolean; persisted?: 'file' | 'readonly'; error?: string }>
 }
 
 const PortfolioCmsContext = createContext<PortfolioCmsContextValue>({
   data: DEFAULT_CLIENT_DATA,
   loading: false,
-  requiresPassword: false,
   refresh: async () => {},
   saveCms: async () => ({ ok: false }),
 })
@@ -46,14 +43,12 @@ const PortfolioCmsContext = createContext<PortfolioCmsContextValue>({
 export function PortfolioCmsProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PortfolioCmsData>(DEFAULT_CLIENT_DATA)
   const [loading, setLoading] = useState(true)
-  const [requiresPassword, setRequiresPassword] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/portfolio', { cache: 'no-store' })
       if (res.ok) {
         const json = await res.json()
-        setRequiresPassword(Boolean(json.requiresPassword))
         const serverData: PortfolioCmsData = {
           profile: json.profile || DEFAULT_CLIENT_DATA.profile,
           projects: Array.isArray(json.projects) ? json.projects : DEFAULT_CLIENT_DATA.projects,
@@ -65,7 +60,6 @@ export function PortfolioCmsProvider({ children }: { children: ReactNode }) {
           updatedAt: json.updatedAt || '',
         }
 
-        // If running on a read-only host where browser saved a newer local copy, prefer newer local copy
         try {
           const cachedRaw = localStorage.getItem(LOCAL_STORAGE_KEY)
           if (cachedRaw) {
@@ -98,16 +92,12 @@ export function PortfolioCmsProvider({ children }: { children: ReactNode }) {
 
   const saveCms = useCallback(
     async (
-      patch: Partial<PortfolioCmsData> & { reset?: boolean },
-      adminPassword?: string
+      patch: Partial<PortfolioCmsData> & { reset?: boolean }
     ): Promise<{ ok: boolean; persisted?: 'file' | 'readonly'; error?: string }> => {
       try {
         const res = await fetch('/api/portfolio', {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(adminPassword ? { 'x-admin-password': adminPassword } : {}),
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(patch),
         })
         const json = await res.json()
@@ -138,7 +128,7 @@ export function PortfolioCmsProvider({ children }: { children: ReactNode }) {
   )
 
   return (
-    <PortfolioCmsContext.Provider value={{ data, loading, requiresPassword, refresh, saveCms }}>
+    <PortfolioCmsContext.Provider value={{ data, loading, refresh, saveCms }}>
       {children}
     </PortfolioCmsContext.Provider>
   )
