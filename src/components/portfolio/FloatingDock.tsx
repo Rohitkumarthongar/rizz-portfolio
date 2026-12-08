@@ -18,6 +18,7 @@ const MENU_ITEMS = [
   { label: 'Engineering Flow', href: '#workflow' },
   { label: 'Connected Stack', href: '#architecture' },
   { label: 'Interactive Map', href: '#ecosystem-map' },
+  { label: 'Freelance Services', href: '#freelance' },
   { label: 'Stack Fit Checker', href: '#fit-checker' },
 ]
 

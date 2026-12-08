@@ -16,16 +16,30 @@ import {
 } from 'react-icons/fi'
 import { FAQ_ITEMS, ROHIT_PROFILE } from '@/data/rohitPortfolio'
 
+const ENGAGEMENT_TYPES = [
+  'Freelance Project',
+  'ERPNext Consulting',
+  'Mobile / Web App',
+  'Full-Time / Advisory',
+]
+
 export default function FaqAndContact() {
   const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0].id)
-  const [formState, setFormState] = useState({ name: '', email: '', message: '' })
+  const [formState, setFormState] = useState({
+    name: '',
+    email: '',
+    engagementType: ENGAGEMENT_TYPES[0],
+    message: '',
+  })
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'mailto' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
   const openMailtoFallback = () => {
-    const subject = encodeURIComponent(`Project inquiry from ${formState.name || 'Portfolio Visitor'}`)
+    const subject = encodeURIComponent(
+      `[${formState.engagementType}] Inquiry from ${formState.name || 'Portfolio Visitor'}`
+    )
     const body = encodeURIComponent(
-      `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
+      `Name: ${formState.name}\nEmail: ${formState.email}\nEngagement: ${formState.engagementType}\n\n${formState.message}`
     )
     window.open(`mailto:${ROHIT_PROFILE.email}?subject=${subject}&body=${body}`, '_blank')
   }
@@ -51,7 +65,12 @@ export default function FaqAndContact() {
 
       if (data.mode === 'email_sent') {
         setStatus('sent')
-        setFormState({ name: '', email: '', message: '' })
+        setFormState({
+          name: '',
+          email: '',
+          engagementType: ENGAGEMENT_TYPES[0],
+          message: '',
+        })
       } else {
         setStatus('mailto')
         openMailtoFallback()
@@ -246,6 +265,31 @@ export default function FaqAndContact() {
                   placeholder="you@company.com"
                   className="w-full px-4 py-3 rounded-2xl bg-cream border border-cream-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition-all"
                 />
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-ink mb-2">
+                Engagement type
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {ENGAGEMENT_TYPES.map((type) => {
+                  const active = formState.engagementType === type
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setFormState({ ...formState, engagementType: type })}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                        active
+                          ? 'bg-espresso text-cream border-espresso'
+                          : 'bg-cream border-cream-border text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  )
+                })}
               </div>
             </div>
 

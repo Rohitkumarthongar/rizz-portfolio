@@ -4,6 +4,7 @@ import { z } from 'zod'
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(120),
   email: z.string().trim().email('Please enter a valid email address'),
+  engagementType: z.string().trim().max(80).optional(),
   message: z.string().trim().min(10, 'Please share at least a brief note (10+ characters)').max(3000),
 })
 
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const { name, email, message } = parsed.data
+    const { name, email, engagementType, message } = parsed.data
     const resendKey = process.env.RESEND_API_KEY
     const toEmail = process.env.CONTACT_TO_EMAIL || 'rohitkumarsoni713@gmail.com'
 
@@ -34,8 +35,8 @@ export async function POST(request: Request) {
           from: process.env.CONTACT_FROM_EMAIL || 'Portfolio <onboarding@resend.dev>',
           to: [toEmail],
           reply_to: email,
-          subject: `Portfolio inquiry from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+          subject: `${engagementType ? `[${engagementType}] ` : ''}Portfolio inquiry from ${name}`,
+          text: `Name: ${name}\nEmail: ${email}\nEngagement: ${engagementType || 'General'}\n\n${message}`,
         }),
       })
 

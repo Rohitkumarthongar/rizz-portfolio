@@ -38,7 +38,9 @@ export default function ResumePage() {
               <p className="text-base font-semibold text-terracotta mt-1">
                 {ROHIT_PROFILE.role}
               </p>
-              <p className="text-sm text-ink-muted mt-1">{ROHIT_PROFILE.company}</p>
+              <p className="text-sm text-ink-muted mt-1">
+                {ROHIT_PROFILE.company} · {ROHIT_PROFILE.availabilityLabel}
+              </p>
             </div>
 
             <div className="space-y-1.5 text-xs text-ink-muted">

@@ -167,6 +167,15 @@ export default function CommandPalette() {
         onSelect: () => scrollToSection('ecosystem-map'),
       },
       {
+        id: 'sec-freelance',
+        group: 'Sections',
+        title: 'Freelance & Consulting Packages',
+        subtitle: 'Custom ERPNext · Integrations · Android & Next.js',
+        keywords: 'freelance consulting hire sprint pricing services',
+        icon: 'section',
+        onSelect: () => scrollToSection('freelance'),
+      },
+      {
         id: 'sec-fit',
         group: 'Sections',
         title: 'Role & Project Fit Checker',

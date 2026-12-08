@@ -70,6 +70,11 @@ export default function CurvedFooter() {
                     </a>
                   </li>
                   <li>
+                    <a href="#freelance" className="hover:text-cream transition-colors">
+                      Freelance Services
+                    </a>
+                  </li>
+                  <li>
                     <a href="#fit-checker" className="hover:text-cream transition-colors">
                       Stack Fit Checker
                     </a>

@@ -15,9 +15,10 @@ export default function HeroPanorama() {
           transition={{ duration: 0.5 }}
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-soft border border-cream-border text-xs font-medium text-ink-muted mb-5 shadow-sm"
         >
-          <span className="w-2 h-2 rounded-full bg-terracotta animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>
-            {ROHIT_PROFILE.fullName} · {ROHIT_PROFILE.company}
+            {ROHIT_PROFILE.fullName} · {ROHIT_PROFILE.company} ·{' '}
+            <strong className="font-semibold text-terracotta">Open for Freelance</strong>
           </span>
         </motion.div>
 

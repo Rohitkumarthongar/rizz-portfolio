@@ -30,8 +30,14 @@ export default function PortfolioHeader() {
             Systems
           </a>
           <a
-            href="#fit-checker"
+            href="#freelance"
             className="hidden md:inline-block text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+          >
+            Freelance
+          </a>
+          <a
+            href="#fit-checker"
+            className="hidden lg:inline-block text-sm font-medium text-ink-muted hover:text-ink transition-colors"
           >
             Fit Check
           </a>

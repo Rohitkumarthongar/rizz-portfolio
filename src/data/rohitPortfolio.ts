@@ -35,12 +35,23 @@ export interface FaqItem {
   answer: string
 }
 
+export interface FreelancePackage {
+  id: string
+  title: string
+  cadence: string
+  summary: string
+  deliverables: string[]
+  idealFor: string
+  badge: string
+}
+
 export const ROHIT_PROFILE = {
   brand: 'rohit',
   fullName: 'Rohit Kumar Soni',
   githubHandle: 'Rohitkumarthongar',
-  role: 'ERPNext / Frappe Techno-Functional Developer & Full-Stack Builder',
+  role: 'ERPNext / Frappe Techno-Functional Developer & Freelance Consultant',
   company: 'Hybrowlabs Technologies',
+  availabilityLabel: 'Available for Freelance & Consulting',
   location: 'Jaipur, Rajasthan, India',
   email: 'rohitkumarsoni713@gmail.com',
   phone: '+91-82331-89764',
@@ -48,8 +59,53 @@ export const ROHIT_PROFILE = {
   linkedin: 'https://www.linkedin.com/in/rohitkumarsoni',
   heroHeadline: 'Build systems that fit your business, with',
   heroSubline:
-    'ERPNext & Frappe v16 · Native Android (Kotlin) & Flutter · Next.js & Integrations',
+    'ERPNext & Frappe v16 · Freelance Consulting · Native Android (Kotlin) & Flutter · Next.js',
 }
+
+export const FREELANCE_PACKAGES: FreelancePackage[] = [
+  {
+    id: 'freelance-erp',
+    title: 'Custom ERPNext & Frappe Apps',
+    cadence: 'Project or Weekly Sprint',
+    badge: 'Frappe v15 / v16',
+    summary:
+      'End-to-end custom Frappe applications, DocTypes, Desk shortcuts, workflows, and multi-tenant SaaS modules tailored to your operations.',
+    deliverables: [
+      'Custom DocTypes, server scripts & role permissions',
+      'Print formats, GST/accounting hooks & reports',
+      'v15 → v16 migrations, CI linting & Semgrep checks',
+    ],
+    idealFor: 'Agencies, schools, gyms, clinics, retail & solar businesses',
+  },
+  {
+    id: 'freelance-integrations',
+    title: 'Integrations & AI Automation',
+    cadence: 'Fixed Scope / Milestone',
+    badge: 'APIs & Webhooks',
+    summary:
+      'Connect ERPNext directly with WhatsApp Cloud API, TallyPrime, Razorpay, biometric hardware, or OCR bill extractors without fragile middlemen.',
+    deliverables: [
+      'Two-way Meta WhatsApp Cloud API inside Frappe',
+      'TallyPrime ledger & voucher sync (Express Tally)',
+      'OCR document extraction & HMAC biometric agents',
+    ],
+    idealFor: 'Teams eliminating manual CSV exports & duplicate entry',
+  },
+  {
+    id: 'freelance-mobile-web',
+    title: 'Android, Flutter & Custom Portals',
+    cadence: 'End-to-End Build',
+    badge: 'Kotlin · Flutter · Next.js',
+    summary:
+      'Fast customer storefronts, offline-first field ledgers, and driver tracking apps backed cleanly by your ERPNext or REST APIs.',
+    deliverables: [
+      'Native Kotlin (Jetpack Compose) & Flutter mobile apps',
+      'Offline-first Room / AES-256 sync & Razorpay SDK',
+      'Custom Next.js / React portals synced live via /api/v1',
+    ],
+    idealFor: 'Commerce brands, logistics fleets & field-service ops',
+  },
+]
 
 export const ECOSYSTEM_STACK = [
   'Frappe v16',
@@ -439,9 +495,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-5',
-    question: 'Do you work on both freelance builds and full-time teams?',
+    question: 'How do your freelance engagements and timelines work?',
     answer:
-      'I work as an ERPNext Developer at Hybrowlabs Technologies and take on focused consulting, architecture reviews, custom Frappe app builds, and mobile companion apps. Reach out anytime at rohitkumarsoni713@gmail.com.',
+      'Alongside my work at Hybrowlabs Technologies, I take on freelance builds and consulting via fixed-scope milestones or weekly sprints. After a brief discovery call, you get a clear architecture plan, clean GitHub repository, and production deployment.',
   },
   {
     id: 'faq-6',
