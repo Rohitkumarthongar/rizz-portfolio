@@ -1,22 +1,40 @@
-import type { PrismaClient } from '@prisma/client'
 import { createRequire } from 'module'
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+type ModelDelegate = {
+  findFirst: (args?: unknown) => Promise<unknown>
+  findMany: (args?: unknown) => Promise<unknown[]>
+  create: (args: unknown) => Promise<unknown>
+  upsert: (args: unknown) => Promise<unknown>
 }
 
-function loadPrismaClient(): PrismaClient {
+export interface PrismaClientLike {
+  profile: ModelDelegate
+  skillCategory: ModelDelegate
+  project: ModelDelegate
+  blog: ModelDelegate
+  service: ModelDelegate
+  testimonial: ModelDelegate
+}
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClientLike | undefined
+}
+
+function loadPrismaClient(): PrismaClientLike {
   if (globalForPrisma.prisma) return globalForPrisma.prisma
-  const req = createRequire(`${process.cwd()}/package.json`)
-  const { PrismaClient: Client } = req('@prisma/client') as {
-    PrismaClient: new () => PrismaClient
+  const req = createRequire(import.meta.url)
+  const mod = req('@prisma/client') as {
+    PrismaClient?: new () => PrismaClientLike
   }
-  const instance = new Client()
+  if (!mod.PrismaClient) {
+    throw new Error('PrismaClient is not generated')
+  }
+  const instance = new mod.PrismaClient()
   if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = instance
   return instance
 }
 
-export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+export const prisma: PrismaClientLike = new Proxy({} as PrismaClientLike, {
   get(_target, prop) {
     const client = loadPrismaClient()
     const value = (client as unknown as Record<PropertyKey, unknown>)[prop]
