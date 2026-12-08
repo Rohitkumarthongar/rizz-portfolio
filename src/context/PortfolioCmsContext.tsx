@@ -12,6 +12,7 @@ import {
   type FreelancePackage,
 } from '@/data/rohitPortfolio'
 import type { PortfolioCmsData, PortfolioProfile } from '@/lib/portfolioStore'
+import { safeReadJson } from '@/lib/safeJson'
 
 const DEFAULT_CLIENT_DATA: PortfolioCmsData = {
   profile: { ...ROHIT_PROFILE },
@@ -48,7 +49,11 @@ export function PortfolioCmsProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch('/api/portfolio', { cache: 'no-store' })
       if (res.ok) {
-        const json = await res.json()
+        const json = await safeReadJson<Partial<PortfolioCmsData>>(res)
+        if (!json) {
+          setLoading(false)
+          return
+        }
         const serverData: PortfolioCmsData = {
           profile: json.profile || DEFAULT_CLIENT_DATA.profile,
           projects: Array.isArray(json.projects) ? json.projects : DEFAULT_CLIENT_DATA.projects,
@@ -100,10 +105,15 @@ export function PortfolioCmsProvider({ children }: { children: ReactNode }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(patch),
         })
-        const json = await res.json()
+        const json = await safeReadJson<{
+          ok?: boolean
+          persisted?: 'file' | 'readonly'
+          data?: PortfolioCmsData
+          error?: string
+        }>(res)
 
-        if (!res.ok || !json.ok) {
-          return { ok: false, error: json.error || 'Failed to save changes' }
+        if (!res.ok || !json?.ok || !json.data) {
+          return { ok: false, error: json?.error || 'Failed to save changes' }
         }
 
         const savedData: PortfolioCmsData = json.data

@@ -25,7 +25,11 @@ export async function GET() {
       return NextResponse.json(FALLBACK_STATS)
     }
 
-    const data = await res.json()
+    const text = await res.text()
+    if (!text.trim()) {
+      return NextResponse.json(FALLBACK_STATS)
+    }
+    const data = JSON.parse(text)
     return NextResponse.json({
       login: data.login || FALLBACK_STATS.login,
       publicRepos: typeof data.public_repos === 'number' ? data.public_repos : FALLBACK_STATS.publicRepos,

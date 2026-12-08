@@ -15,6 +15,7 @@ import {
   FiAlertCircle,
 } from 'react-icons/fi'
 import { usePortfolioCms } from '@/context/PortfolioCmsContext'
+import { safeReadJson } from '@/lib/safeJson'
 
 const ENGAGEMENT_TYPES = [
   'Freelance Project',
@@ -58,11 +59,11 @@ export default function FaqAndContact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formState),
       })
-      const data = await res.json()
+      const data = await safeReadJson<{ ok?: boolean; error?: string; mode?: string }>(res)
 
-      if (!res.ok || !data.ok) {
+      if (!res.ok || !data?.ok) {
         setStatus('error')
-        setErrorMsg(data.error || 'Please check your input and try again.')
+        setErrorMsg(data?.error || 'Please check your input and try again.')
         return
       }
 

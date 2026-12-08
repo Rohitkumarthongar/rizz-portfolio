@@ -27,6 +27,7 @@ import {
   type PortfolioProfile,
 } from '@/context/PortfolioCmsContext'
 import { DOMAIN_TABS, type DomainId } from '@/data/rohitPortfolio'
+import { safeReadJson } from '@/lib/safeJson'
 
 const BADGE_ICON_OPTIONS = ['layers', 'spark', 'target', 'doc', 'chart', 'shield', 'mobile', 'map']
 const CARD_GRADIENTS = [
@@ -91,8 +92,11 @@ export default function AdminPage() {
 
   useEffect(() => {
     fetch('/api/admin/auth', { cache: 'no-store' })
-      .then((res) => res.json())
+      .then((res) =>
+        safeReadJson<{ authenticated?: boolean; email?: string; maskedEmail?: string }>(res)
+      )
       .then((json) => {
+        if (!json) return
         setAuthenticated(Boolean(json.authenticated))
         setSessionEmail(json.email || '')
         setMaskedAdminEmail(json.maskedEmail || '')
@@ -113,10 +117,10 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'send_otp', email: loginEmail }),
       })
-      const json = await res.json()
+      const json = await safeReadJson<{ ok?: boolean; error?: string; devOtp?: string }>(res)
 
-      if (!res.ok || !json.ok) {
-        setAuthError(json.error || 'Could not send OTP')
+      if (!res.ok || !json?.ok) {
+        setAuthError(json?.error || 'Could not send OTP')
         return
       }
 
@@ -143,10 +147,10 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'verify_otp', email: loginEmail, otp: otpCode }),
       })
-      const json = await res.json()
+      const json = await safeReadJson<{ ok?: boolean; error?: string; email?: string }>(res)
 
-      if (!res.ok || !json.ok) {
-        setAuthError(json.error || 'Invalid OTP')
+      if (!res.ok || !json?.ok) {
+        setAuthError(json?.error || 'Invalid OTP')
         return
       }
 

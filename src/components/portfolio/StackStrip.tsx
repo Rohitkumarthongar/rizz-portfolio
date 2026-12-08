@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { usePortfolioCms } from '@/context/PortfolioCmsContext'
+import { safeReadJson } from '@/lib/safeJson'
 
 export default function StackStrip() {
   const {
@@ -12,7 +13,7 @@ export default function StackStrip() {
 
   useEffect(() => {
     fetch('/api/github')
-      .then((res) => res.json())
+      .then((res) => safeReadJson<{ publicRepos?: number }>(res))
       .then((data) => {
         if (typeof data?.publicRepos === 'number' && data.publicRepos > 0) {
           setRepoCount(data.publicRepos)
