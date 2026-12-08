@@ -61,7 +61,6 @@ export default function AdminPage() {
   const [authChecking, setAuthChecking] = useState(true)
   const [authenticated, setAuthenticated] = useState(false)
   const [sessionEmail, setSessionEmail] = useState('')
-  const [maskedAdminEmail, setMaskedAdminEmail] = useState('')
   const [loginEmail, setLoginEmail] = useState('')
   const [otpStep, setOtpStep] = useState<'email' | 'otp'>('email')
   const [otpCode, setOtpCode] = useState('')
@@ -93,13 +92,12 @@ export default function AdminPage() {
   useEffect(() => {
     fetch('/api/admin/auth', { cache: 'no-store' })
       .then((res) =>
-        safeReadJson<{ authenticated?: boolean; email?: string; maskedEmail?: string }>(res)
+        safeReadJson<{ authenticated?: boolean; email?: string }>(res)
       )
       .then((json) => {
         if (!json) return
         setAuthenticated(Boolean(json.authenticated))
         setSessionEmail(json.email || '')
-        setMaskedAdminEmail(json.maskedEmail || '')
       })
       .catch(() => {})
       .finally(() => setAuthChecking(false))
@@ -333,7 +331,7 @@ export default function AdminPage() {
                 Admin Sign In
               </h1>
               <p className="text-xs sm:text-sm text-ink-muted mt-1.5 leading-relaxed">
-                No saved passwords required. Enter your admin email ({maskedAdminEmail || 'ro***@gmail.com'}) to receive a one-time 6-digit OTP code.
+                Enter your email to receive a one-time 6-digit OTP code.
               </p>
             </div>
 
@@ -358,7 +356,7 @@ export default function AdminPage() {
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder={data.profile.email}
+                      placeholder="Enter your email"
                       className="w-full pl-10 pr-4 py-3 rounded-2xl bg-cream border border-cream-border text-sm text-ink focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta"
                     />
                   </div>

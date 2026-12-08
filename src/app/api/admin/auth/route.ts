@@ -9,7 +9,6 @@ import {
   generateSixDigitOtp,
   getAdminSessionFromCookies,
   getAllowedAdminEmail,
-  maskEmail,
   verifyOtpChallengeToken,
 } from '@/lib/adminAuth'
 
@@ -31,13 +30,11 @@ const logoutSchema = z.object({
 })
 
 export async function GET() {
-  const allowedEmail = await getAllowedAdminEmail()
   const session = await getAdminSessionFromCookies()
 
   return NextResponse.json({
     authenticated: session.valid,
     email: session.valid ? session.email : undefined,
-    maskedEmail: maskEmail(allowedEmail),
   })
 }
 
@@ -69,7 +66,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             ok: false,
-            error: `Only the admin email (${maskEmail(allowedEmail)}) can request an OTP.`,
+            error: 'This email is not authorized for admin access.',
           },
           { status: 403 }
         )
@@ -118,7 +115,6 @@ export async function POST(request: Request) {
       const res = NextResponse.json({
         ok: true,
         mode: deliveryMode,
-        maskedEmail: maskEmail(allowedEmail),
         ...(deliveryMode === 'dev_preview' ? { devOtp: otp } : {}),
       })
 
