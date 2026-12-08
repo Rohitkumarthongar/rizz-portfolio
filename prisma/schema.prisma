@@ -1,0 +1,141 @@
+// Prisma schema for dynamic portfolio data
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String?
+  title       String
+  bio         String
+  avatar      String?
+  resume      String?
+  location    String?
+  website     String?
+  github      String?
+  linkedin    String?
+  twitter     String?
+  available   Boolean  @default(true)
+  hourlyRate  Float?
+  currency    String   @default("USD")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SkillCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  icon        String
+  order       Int      @default(0)
+  skills      Skill[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  name        String
+  level       Int           @default(5) // 1-10
+  categoryId  String
+  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  title         String
+  description   String
+  technologies  String   // Comma-separated tech names
+  highlights    String   // Comma-separated highlights
+  metrics       String?  // JSON string for metrics
+  github        String?
+  live          String?
+  image         String?
+  featured      Boolean  @default(false)
+  order         Int      @default(0)
+  status        String   @default("completed") // completed, in-progress, planned
+  clientType    String?  // freelance, agency, personal
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Blog {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  category    String
+  tags        String   // Comma-separated tags
+  readTime    String
+  published   Boolean  @default(false)
+  featured    Boolean  @default(false)
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  icon        String
+  pricing     String?
+  features    String   // Comma-separated features
+  active      Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  company     String?
+  content     String
+  rating      Int      @default(5)
+  avatar      String?
+  projectId   String?
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  title       String
+  company     String
+  location    String?
+  type        String   // full-time, freelance, contract
+  startDate   DateTime
+  endDate     DateTime?
+  current     Boolean  @default(false)
+  description String
+  achievements String  // Comma-separated achievements
+  technologies String  // Comma-separated technologies
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ThemeConfig {
+  id              String   @id @default(cuid())
+  primaryColor    String   @default("#06b6d4")
+  accentColor     String   @default("#8b5cf6")
+  fontFamily      String   @default("Inter")
+  showFreelance   Boolean  @default(true)
+  showAvailability Boolean @default(true)
+  showRates       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
