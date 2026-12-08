@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { FiArrowRight, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
 import IsometricCityPanorama from './IsometricCityPanorama'
 import { ROHIT_PROFILE } from '@/data/rohitPortfolio'
@@ -7,11 +8,9 @@ import { ROHIT_PROFILE } from '@/data/rohitPortfolio'
 export default function CurvedFooter() {
   return (
     <footer className="relative bg-cream pt-10 overflow-hidden">
-      {/* Upward-curving dark espresso arch */}
       <div className="relative bg-espresso text-cream rounded-t-[42px] sm:rounded-t-[68px] pt-16 sm:pt-20">
         <div className="editorial-container pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Left Statement */}
             <div className="lg:col-span-5">
               <div className="text-2xl font-extrabold tracking-tight text-cream inline-flex items-baseline mb-4">
                 <span>roh</span>
@@ -35,15 +34,20 @@ export default function CurvedFooter() {
                 </a>
                 .
               </p>
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <a href="#contact" className="btn-terracotta text-sm px-6 py-3">
                   <span>Start a project</span>
                   <FiArrowRight className="w-4 h-4" />
                 </a>
+                <Link
+                  href="/resume"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-espresso-border text-sm font-semibold text-cream/90 hover:border-terracotta transition-colors"
+                >
+                  Editorial Resume
+                </Link>
               </div>
             </div>
 
-            {/* Right Navigation Columns */}
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
               <div>
                 <p className="text-xs font-mono uppercase tracking-wider text-terracotta font-semibold mb-3">
@@ -66,8 +70,8 @@ export default function CurvedFooter() {
                     </a>
                   </li>
                   <li>
-                    <a href="#ecosystem-map" className="hover:text-cream transition-colors">
-                      Interactive Map
+                    <a href="#fit-checker" className="hover:text-cream transition-colors">
+                      Stack Fit Checker
                     </a>
                   </li>
                 </ul>
@@ -159,14 +163,14 @@ export default function CurvedFooter() {
             </div>
           </div>
 
-          {/* Copyright Bar */}
           <div className="mt-14 pt-6 border-t border-espresso-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/55">
-            <p>© {new Date().getFullYear()} {ROHIT_PROFILE.fullName} · Built in Jaipur, India</p>
-            <p>ERPNext &amp; Frappe · Kotlin &amp; Flutter · Next.js</p>
+            <p>
+              © {new Date().getFullYear()} {ROHIT_PROFILE.fullName} · Built in Jaipur, India
+            </p>
+            <p>ERPNext &amp; Frappe · Kotlin &amp; Flutter · Next.js · Press ⌘K</p>
           </div>
         </div>
 
-        {/* Dimmed Isometric Skyline Peek Bookending the Hero */}
         <div className="pb-16">
           <IsometricCityPanorama variant="footer" />
         </div>

@@ -5,9 +5,11 @@ import DomainCarousel from '@/components/portfolio/DomainCarousel'
 import WorkflowShowcase from '@/components/portfolio/WorkflowShowcase'
 import ArchitectureScrollMorph from '@/components/portfolio/ArchitectureScrollMorph'
 import InteractiveCityCta from '@/components/portfolio/InteractiveCityCta'
+import FitChecker from '@/components/portfolio/FitChecker'
 import FaqAndContact from '@/components/portfolio/FaqAndContact'
 import CurvedFooter from '@/components/portfolio/CurvedFooter'
 import FloatingDock from '@/components/portfolio/FloatingDock'
+import CommandPalette from '@/components/portfolio/CommandPalette'
 
 export default function Home() {
   return (
@@ -19,9 +21,11 @@ export default function Home() {
       <WorkflowShowcase />
       <ArchitectureScrollMorph />
       <InteractiveCityCta />
+      <FitChecker />
       <FaqAndContact />
       <CurvedFooter />
       <FloatingDock />
+      <CommandPalette />
     </main>
   )
 }

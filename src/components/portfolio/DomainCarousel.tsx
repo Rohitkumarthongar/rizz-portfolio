@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   FiBarChart2,
   FiTarget,
@@ -16,6 +16,8 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiRotateCw,
+  FiLock,
+  FiMessageSquare,
 } from 'react-icons/fi'
 import {
   DOMAIN_PROJECTS,
@@ -45,6 +47,130 @@ function BadgeIcon({ name }: { name: string }) {
   }
 }
 
+function ProjectMiniPreview({ project }: { project: DomainProject }) {
+  // Tailored visual preview per signature repository
+  if (project.id === 'frapkeys') {
+    return (
+      <div className="my-4 rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2.5">
+        <div className="flex items-center justify-between text-[10px] font-mono text-cream/70">
+          <span>Frappe Desk v16</span>
+          <span className="px-1.5 py-0.5 rounded bg-terracotta text-white">Tally Preset</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <kbd className="px-2 py-1 rounded bg-cream text-ink text-[10px] font-mono font-bold shadow">
+            Ctrl
+          </kbd>
+          <span className="text-cream/50 text-xs">+</span>
+          <kbd className="px-2 py-1 rounded bg-cream text-ink text-[10px] font-mono font-bold shadow">
+            K
+          </kbd>
+          <span className="ml-2 text-[11px] text-cream/85 truncate">Open Sales Invoice</span>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono text-cream/75">
+          <div className="rounded bg-white/5 px-2 py-1 border border-white/10">Alt+N → New</div>
+          <div className="rounded bg-white/5 px-2 py-1 border border-white/10">F4 → Ledger</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (project.id === 'whatsapp-frappe') {
+    return (
+      <div className="my-4 rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2">
+        <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-300">
+          <FiMessageSquare className="w-3 h-3" />
+          <span>Meta Cloud Webhook · Live</span>
+        </div>
+        <div className="rounded-xl bg-white/10 px-3 py-1.5 text-[11px] text-cream/90 w-5/6">
+          Invoice #INV-204 sent ✓✓
+        </div>
+        <div className="rounded-xl bg-terracotta/85 px-3 py-1.5 text-[11px] text-white ml-auto w-4/5 text-right">
+          Payment received via UPI
+        </div>
+      </div>
+    )
+  }
+
+  if (project.id === 'upi-manager') {
+    return (
+      <div className="my-4 rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2.5">
+        <div className="flex items-center justify-between text-[10px] font-mono text-cream/75">
+          <span className="inline-flex items-center gap-1 text-emerald-300">
+            <FiLock className="w-3 h-3" /> AES-256-GCM
+          </span>
+          <span>Offline Wi-Fi Sync</span>
+        </div>
+        <div className="flex items-baseline justify-between">
+          <span className="text-[11px] text-cream/70">Net Ledger</span>
+          <span className="text-base font-extrabold text-cream">₹1,42,800</span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+          <div className="h-full w-4/5 bg-terracotta rounded-full" />
+        </div>
+      </div>
+    )
+  }
+
+  if (project.id === 'suvarnika-android') {
+    return (
+      <div className="my-4 rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2">
+        <div className="flex items-center justify-between text-[10px] font-mono text-cream/75">
+          <span>/api/v1 Synced</span>
+          <span className="text-terracotta font-semibold">Razorpay OK</span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 text-[10px] text-center">
+          <div className="rounded-lg bg-white/10 py-1.5 text-cream/90">Wallet</div>
+          <div className="rounded-lg bg-terracotta/80 py-1.5 text-white font-semibold">Plans</div>
+          <div className="rounded-lg bg-white/10 py-1.5 text-cream/90">HUID</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (project.id === 'ocr-doc-scanner') {
+    return (
+      <div className="my-4 rounded-2xl bg-black/25 border border-white/10 p-4 space-y-2">
+        <div className="flex items-center justify-between text-[10px] font-mono text-cream/70">
+          <span>Bill_Scan.pdf</span>
+          <span className="text-terracotta">Extracted → DocType</span>
+        </div>
+        <div className="space-y-1.5">
+          <div className="h-2 w-full rounded bg-terracotta/60" />
+          <div className="h-2 w-4/5 rounded bg-cream/25" />
+          <div className="h-2 w-2/3 rounded bg-cream/20" />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="my-4 rounded-2xl bg-black/20 border border-white/10 p-4 relative overflow-hidden">
+      <div className="flex items-center gap-1.5 mb-3">
+        <span className="w-2 h-2 rounded-full bg-terracotta" />
+        <span className="w-2 h-2 rounded-full bg-cream/40" />
+        <span className="w-2 h-2 rounded-full bg-cream/20" />
+        <span className="ml-auto text-[10px] font-mono text-cream/50">
+          {project.commonTools[0]}
+        </span>
+      </div>
+      <div className="space-y-2">
+        <div className="h-2.5 w-3/4 rounded-full bg-cream/20" />
+        <div className="h-2.5 w-1/2 rounded-full bg-terracotta/50" />
+        <div className="grid grid-cols-3 gap-2 pt-2">
+          {project.commonTools.slice(0, 3).map((tool) => (
+            <div
+              key={tool}
+              className="rounded-lg bg-white/5 border border-white/10 py-1.5 px-1 text-center text-[10px] font-mono text-cream/80 truncate"
+            >
+              {tool}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function FlipProjectCard({
   project,
   isFlipped,
@@ -54,19 +180,23 @@ function FlipProjectCard({
   isFlipped: boolean
   onToggleFlip: () => void
 }) {
+  const shouldReduceMotion = useReducedMotion()
+
   return (
     <div className="relative flex-shrink-0 w-[290px] sm:w-[320px] h-[420px] perspective-1200 mx-2">
       <motion.div
         animate={{ rotateY: isFlipped ? 180 : 0 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+        transition={
+          shouldReduceMotion
+            ? { duration: 0.05 }
+            : { type: 'spring', stiffness: 220, damping: 24 }
+        }
         className="relative w-full h-full preserve-3d cursor-pointer"
         onClick={onToggleFlip}
       >
-        {/* FRONT FACE (Dark Espresso Portrait Card + Overlapping Floating Badges) */}
         <div
           className={`absolute inset-0 backface-hidden rounded-[28px] bg-gradient-to-b ${project.accentBg} border border-espresso-border p-6 flex flex-col justify-between shadow-2xl overflow-visible group`}
         >
-          {/* Two Overlapping Floating Badge Icons (Cream + Terracotta) */}
           <div
             className="absolute -left-3 top-14 w-10 h-10 rounded-xl bg-cream text-ink flex items-center justify-center shadow-lg border border-cream-border group-hover:-translate-y-1 transition-transform duration-300"
             aria-hidden="true"
@@ -80,7 +210,6 @@ function FlipProjectCard({
             <BadgeIcon name={project.badgeIcons[1]} />
           </div>
 
-          {/* Card Top Tag & Flip Hint */}
           <div className="flex items-center justify-between">
             <span className="px-3 py-1 rounded-full bg-white/10 text-cream/90 text-[11px] font-mono font-semibold border border-white/10">
               {project.tag}
@@ -91,33 +220,8 @@ function FlipProjectCard({
             </span>
           </div>
 
-          {/* Abstract Architectural Wireframe Graphic inside portrait card */}
-          <div className="my-4 rounded-2xl bg-black/20 border border-white/10 p-4 relative overflow-hidden">
-            <div className="flex items-center gap-1.5 mb-3">
-              <span className="w-2 h-2 rounded-full bg-terracotta" />
-              <span className="w-2 h-2 rounded-full bg-cream/40" />
-              <span className="w-2 h-2 rounded-full bg-cream/20" />
-              <span className="ml-auto text-[10px] font-mono text-cream/50">
-                {project.commonTools[0]}
-              </span>
-            </div>
-            <div className="space-y-2">
-              <div className="h-2.5 w-3/4 rounded-full bg-cream/20" />
-              <div className="h-2.5 w-1/2 rounded-full bg-terracotta/50" />
-              <div className="grid grid-cols-3 gap-2 pt-2">
-                {project.commonTools.slice(0, 3).map((tool) => (
-                  <div
-                    key={tool}
-                    className="rounded-lg bg-white/5 border border-white/10 py-1.5 px-1 text-center text-[10px] font-mono text-cream/80 truncate"
-                  >
-                    {tool}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <ProjectMiniPreview project={project} />
 
-          {/* Card Title & Summary */}
           <div>
             <p className="text-xs font-medium text-terracotta uppercase tracking-wider">
               {project.subtitle}
@@ -127,7 +231,6 @@ function FlipProjectCard({
           </div>
         </div>
 
-        {/* BACK FACE (Warm Cream Criteria & Action Card) */}
         <div
           className="absolute inset-0 backface-hidden rotate-y-180 rounded-[28px] bg-cream text-ink border border-cream-border p-6 flex flex-col justify-between shadow-2xl"
           onClick={(e) => e.stopPropagation()}
@@ -223,7 +326,6 @@ export default function DomainCarousel() {
   return (
     <section id="systems" className="py-20 sm:py-28 bg-espresso text-cream relative overflow-hidden">
       <div className="editorial-container">
-        {/* Heading with morphing terracotta domain keyword */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
           <div>
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-terracotta mb-3">
@@ -249,7 +351,6 @@ export default function DomainCarousel() {
             </h2>
           </div>
 
-          {/* Sliding Cream Pill Tab Bar */}
           <div className="inline-flex flex-wrap p-1.5 rounded-full bg-espresso-deep border border-espresso-border self-start lg:self-auto">
             {DOMAIN_TABS.map((tab) => {
               const active = tab.id === activeDomain
@@ -277,7 +378,6 @@ export default function DomainCarousel() {
         </div>
       </div>
 
-      {/* Continuous Horizontal Carousel Strip */}
       <div className="relative">
         <div
           ref={trackRef}
@@ -304,7 +404,6 @@ export default function DomainCarousel() {
           })}
         </div>
 
-        {/* Left / Right Strip Controls */}
         <div className="editorial-container flex items-center justify-between mt-6">
           <p className="text-xs text-cream/60">
             Showing {DOMAIN_PROJECTS.length} open-source &amp; production builds across{' '}

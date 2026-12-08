@@ -1,14 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { FiGithub, FiArrowUpRight } from 'react-icons/fi'
+import { FiGithub, FiArrowUpRight, FiCommand, FiFileText } from 'react-icons/fi'
 import { ROHIT_PROFILE } from '@/data/rohitPortfolio'
+import { triggerCommandPalette } from './CommandPalette'
 
 export default function PortfolioHeader() {
   return (
     <header className="w-full pt-5 pb-3 px-4 sm:px-8 relative z-30">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
-        {/* Hirerizz-style editorial wordmark with terracotta dot */}
         <Link
           href="/"
           className="text-2xl font-extrabold tracking-tight text-ink inline-flex items-baseline"
@@ -22,20 +22,35 @@ export default function PortfolioHeader() {
           <span className="text-terracotta">.</span>
         </Link>
 
-        {/* Clean right actions */}
-        <nav className="flex items-center gap-3 sm:gap-5">
+        <nav className="flex items-center gap-2.5 sm:gap-4">
           <a
             href="#systems"
-            className="hidden sm:inline-block text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+            className="hidden md:inline-block text-sm font-medium text-ink-muted hover:text-ink transition-colors"
           >
             Systems
           </a>
           <a
-            href="#workflow"
-            className="hidden sm:inline-block text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+            href="#fit-checker"
+            className="hidden md:inline-block text-sm font-medium text-ink-muted hover:text-ink transition-colors"
           >
-            Workflow
+            Fit Check
           </a>
+          <Link
+            href="/resume"
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+          >
+            <FiFileText className="w-3.5 h-3.5" />
+            <span>Resume</span>
+          </Link>
+          <button
+            type="button"
+            onClick={triggerCommandPalette}
+            aria-label="Open quick command palette"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-cream-soft border border-cream-border text-xs font-mono font-semibold text-ink-muted hover:text-ink hover:border-terracotta/50 transition-colors"
+          >
+            <FiCommand className="w-3.5 h-3.5 text-terracotta" />
+            <span>K</span>
+          </button>
           <a
             href={ROHIT_PROFILE.github}
             target="_blank"
@@ -43,7 +58,7 @@ export default function PortfolioHeader() {
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-terracotta transition-colors"
           >
             <FiGithub className="w-4 h-4" />
-            <span>GitHub</span>
+            <span className="hidden sm:inline">GitHub</span>
           </a>
           <a href="#contact" className="btn-espresso text-xs sm:text-sm py-2 px-4 sm:px-5">
             <span>Hire me</span>

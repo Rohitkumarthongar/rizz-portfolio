@@ -12,28 +12,59 @@ import {
   FiLinkedin,
   FiSend,
   FiCheck,
+  FiAlertCircle,
 } from 'react-icons/fi'
 import { FAQ_ITEMS, ROHIT_PROFILE } from '@/data/rohitPortfolio'
 
 export default function FaqAndContact() {
   const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0].id)
   const [formState, setFormState] = useState({ name: '', email: '', message: '' })
-  const [submitted, setSubmitted] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'mailto' | 'error'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const subject = encodeURIComponent(`Project inquiry from ${formState.name}`)
+  const openMailtoFallback = () => {
+    const subject = encodeURIComponent(`Project inquiry from ${formState.name || 'Portfolio Visitor'}`)
     const body = encodeURIComponent(
       `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
     )
-    setSubmitted(true)
     window.open(`mailto:${ROHIT_PROFILE.email}?subject=${subject}&body=${body}`, '_blank')
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setStatus('sending')
+    setErrorMsg('')
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formState),
+      })
+      const data = await res.json()
+
+      if (!res.ok || !data.ok) {
+        setStatus('error')
+        setErrorMsg(data.error || 'Please check your input and try again.')
+        return
+      }
+
+      if (data.mode === 'email_sent') {
+        setStatus('sent')
+        setFormState({ name: '', email: '', message: '' })
+      } else {
+        setStatus('mailto')
+        openMailtoFallback()
+      }
+    } catch {
+      setStatus('mailto')
+      openMailtoFallback()
+    }
   }
 
   return (
     <section id="faq" className="py-20 sm:py-28 bg-cream border-t border-cream-border/70">
       <div className="editorial-container space-y-24">
-        {/* FAQ Two-Column Block */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-5">
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-terracotta font-semibold mb-3">
@@ -68,7 +99,6 @@ export default function FaqAndContact() {
             </div>
           </div>
 
-          {/* Single-Open FAQ Accordion */}
           <div className="lg:col-span-7 space-y-3">
             {FAQ_ITEMS.map((item) => {
               const isOpen = openFaqId === item.id
@@ -88,12 +118,14 @@ export default function FaqAndContact() {
                     </span>
                     <span
                       className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
-                        isOpen
-                          ? 'bg-terracotta text-white'
-                          : 'bg-cream-sand text-ink'
+                        isOpen ? 'bg-terracotta text-white' : 'bg-cream-sand text-ink'
                       }`}
                     >
-                      {isOpen ? <FiMinus className="w-3.5 h-3.5" /> : <FiPlus className="w-3.5 h-3.5" />}
+                      {isOpen ? (
+                        <FiMinus className="w-3.5 h-3.5" />
+                      ) : (
+                        <FiPlus className="w-3.5 h-3.5" />
+                      )}
                     </span>
                   </button>
 
@@ -118,7 +150,6 @@ export default function FaqAndContact() {
           </div>
         </div>
 
-        {/* Direct Contact Section */}
         <div
           id="contact"
           className="rounded-[32px] bg-cream-soft border border-cream-border p-6 sm:p-10 md:p-12 shadow-[0_18px_50px_rgba(34,26,21,0.06)] grid grid-cols-1 lg:grid-cols-12 gap-10"
@@ -225,6 +256,7 @@ export default function FaqAndContact() {
               <textarea
                 id="contact-message"
                 required
+                minLength={10}
                 rows={4}
                 value={formState.message}
                 onChange={(e) => setFormState({ ...formState, message: e.target.value })}
@@ -233,11 +265,29 @@ export default function FaqAndContact() {
               />
             </div>
 
-            <button type="submit" className="btn-terracotta w-full py-3.5 text-sm">
-              {submitted ? (
+            {status === 'error' && (
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
+                <FiAlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={status === 'sending'}
+              className="btn-terracotta w-full py-3.5 text-sm disabled:opacity-70"
+            >
+              {status === 'sending' ? (
+                <span>Validating &amp; sending...</span>
+              ) : status === 'sent' ? (
                 <>
                   <FiCheck className="w-4 h-4" />
-                  <span>Opening email draft — thank you!</span>
+                  <span>Inquiry sent directly — I&apos;ll reply soon!</span>
+                </>
+              ) : status === 'mailto' ? (
+                <>
+                  <FiCheck className="w-4 h-4" />
+                  <span>Validated! Opening your email client...</span>
                 </>
               ) : (
                 <>
