@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ECOSYSTEM_STACK } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 export default function StackStrip() {
+  const {
+    data: { stack },
+  } = usePortfolioCms()
   const [repoCount, setRepoCount] = useState(80)
 
   useEffect(() => {
@@ -41,7 +44,7 @@ export default function StackStrip() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="mt-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"
         >
-          {ECOSYSTEM_STACK.map((item, idx) => (
+          {stack.map((item, idx) => (
             <motion.div
               key={item}
               initial={{ opacity: 0, y: 10 }}

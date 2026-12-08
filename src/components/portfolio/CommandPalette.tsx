@@ -15,7 +15,7 @@ import {
   FiCompass,
   FiX,
 } from 'react-icons/fi'
-import { DOMAIN_PROJECTS, ROHIT_PROFILE } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 interface PaletteItem {
   id: string
@@ -37,6 +37,9 @@ export function triggerCommandPalette() {
 
 export default function CommandPalette() {
   const router = useRouter()
+  const {
+    data: { profile, projects },
+  } = usePortfolioCms()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIdx, setActiveIdx] = useState(0)
@@ -77,17 +80,17 @@ export default function CommandPalette() {
       {
         id: 'act-copy-email',
         group: 'Actions',
-        title: copied ? 'Copied email to clipboard!' : `Copy email (${ROHIT_PROFILE.email})`,
+        title: copied ? 'Copied email to clipboard!' : `Copy email (${profile.email})`,
         subtitle: 'Quick contact',
         keywords: 'email mail contact copy',
         icon: 'copy',
         onSelect: async () => {
           try {
-            await navigator.clipboard.writeText(ROHIT_PROFILE.email)
+            await navigator.clipboard.writeText(profile.email)
             setCopied(true)
             setTimeout(() => setCopied(false), 1800)
           } catch {
-            window.location.href = `mailto:${ROHIT_PROFILE.email}`
+            window.location.href = `mailto:${profile.email}`
           }
         },
       },
@@ -112,7 +115,7 @@ export default function CommandPalette() {
         icon: 'github',
         onSelect: () => {
           setOpen(false)
-          window.open(ROHIT_PROFILE.github, '_blank', 'noopener,noreferrer')
+          window.open(profile.github, '_blank', 'noopener,noreferrer')
         },
       },
       {
@@ -124,7 +127,7 @@ export default function CommandPalette() {
         icon: 'linkedin',
         onSelect: () => {
           setOpen(false)
-          window.open(ROHIT_PROFILE.linkedin, '_blank', 'noopener,noreferrer')
+          window.open(profile.linkedin, '_blank', 'noopener,noreferrer')
         },
       },
     ]
@@ -195,7 +198,7 @@ export default function CommandPalette() {
       },
     ]
 
-    const projects: PaletteItem[] = DOMAIN_PROJECTS.map((p) => ({
+    const projectItems: PaletteItem[] = projects.map((p) => ({
       id: `proj-${p.id}`,
       group: 'Projects',
       title: p.title,
@@ -208,8 +211,8 @@ export default function CommandPalette() {
       },
     }))
 
-    return [...actions, ...sections, ...projects]
-  }, [copied, router])
+    return [...actions, ...sections, ...projectItems]
+  }, [copied, router, profile, projects])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

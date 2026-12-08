@@ -20,11 +20,11 @@ import {
   FiMessageSquare,
 } from 'react-icons/fi'
 import {
-  DOMAIN_PROJECTS,
   DOMAIN_TABS,
   type DomainId,
   type DomainProject,
 } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 function BadgeIcon({ name }: { name: string }) {
   switch (name) {
@@ -297,6 +297,9 @@ function FlipProjectCard({
 }
 
 export default function DomainCarousel() {
+  const {
+    data: { projects },
+  } = usePortfolioCms()
   const [activeDomain, setActiveDomain] = useState<DomainId>('erp')
   const [flippedId, setFlippedId] = useState<string | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -307,7 +310,7 @@ export default function DomainCarousel() {
     setActiveDomain(domainId)
     setFlippedId(null)
 
-    const targetIndex = DOMAIN_PROJECTS.findIndex((p) => p.domain === domainId)
+    const targetIndex = projects.findIndex((p) => p.domain === domainId)
     if (trackRef.current && targetIndex >= 0) {
       const cardWidth = 336
       trackRef.current.scrollTo({
@@ -383,7 +386,7 @@ export default function DomainCarousel() {
           ref={trackRef}
           className="no-scrollbar flex overflow-x-auto px-4 sm:px-10 lg:px-20 py-4 scroll-smooth"
         >
-          {DOMAIN_PROJECTS.map((project) => {
+          {projects.map((project) => {
             const isMatchingDomain = project.domain === activeDomain
             return (
               <div
@@ -406,7 +409,7 @@ export default function DomainCarousel() {
 
         <div className="editorial-container flex items-center justify-between mt-6">
           <p className="text-xs text-cream/60">
-            Showing {DOMAIN_PROJECTS.length} open-source &amp; production builds across{' '}
+            Showing {projects.length} open-source &amp; production builds across{' '}
             {DOMAIN_TABS.length} domains
           </p>
           <div className="flex items-center gap-2">

@@ -14,7 +14,7 @@ import {
   FiCheck,
   FiAlertCircle,
 } from 'react-icons/fi'
-import { FAQ_ITEMS, ROHIT_PROFILE } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 const ENGAGEMENT_TYPES = [
   'Freelance Project',
@@ -24,7 +24,10 @@ const ENGAGEMENT_TYPES = [
 ]
 
 export default function FaqAndContact() {
-  const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0].id)
+  const {
+    data: { faqs, profile },
+  } = usePortfolioCms()
+  const [openFaqId, setOpenFaqId] = useState<string>('faq-1')
   const [formState, setFormState] = useState({
     name: '',
     email: '',
@@ -41,7 +44,7 @@ export default function FaqAndContact() {
     const body = encodeURIComponent(
       `Name: ${formState.name}\nEmail: ${formState.email}\nEngagement: ${formState.engagementType}\n\n${formState.message}`
     )
-    window.open(`mailto:${ROHIT_PROFILE.email}?subject=${subject}&body=${body}`, '_blank')
+    window.open(`mailto:${profile.email}?subject=${subject}&body=${body}`, '_blank')
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -95,10 +98,10 @@ export default function FaqAndContact() {
             <p className="text-sm sm:text-base text-ink-muted mt-4 leading-relaxed">
               Still unsure what stack fits your workflow? Write directly to{' '}
               <a
-                href={`mailto:${ROHIT_PROFILE.email}`}
+                href={`mailto:${profile.email}`}
                 className="font-semibold text-ink underline decoration-terracotta underline-offset-4"
               >
-                {ROHIT_PROFILE.email}
+                {profile.email}
               </a>
               .
             </p>
@@ -107,7 +110,7 @@ export default function FaqAndContact() {
                 Start a project
               </a>
               <a
-                href={ROHIT_PROFILE.linkedin}
+                href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-cream-border bg-cream-soft text-sm font-semibold text-ink hover:border-ink transition-colors"
@@ -119,7 +122,7 @@ export default function FaqAndContact() {
           </div>
 
           <div className="lg:col-span-7 space-y-3">
-            {FAQ_ITEMS.map((item) => {
+            {faqs.map((item) => {
               const isOpen = openFaqId === item.id
               return (
                 <div
@@ -188,35 +191,35 @@ export default function FaqAndContact() {
 
               <div className="mt-6 space-y-3 text-sm">
                 <a
-                  href={`mailto:${ROHIT_PROFILE.email}`}
+                  href={`mailto:${profile.email}`}
                   className="flex items-center gap-3 text-ink hover:text-terracotta transition-colors"
                 >
                   <span className="w-9 h-9 rounded-xl bg-cream border border-cream-border flex items-center justify-center text-terracotta">
                     <FiMail className="w-4 h-4" />
                   </span>
-                  <span className="font-medium">{ROHIT_PROFILE.email}</span>
+                  <span className="font-medium">{profile.email}</span>
                 </a>
                 <a
-                  href={`tel:${ROHIT_PROFILE.phone}`}
+                  href={`tel:${profile.phone}`}
                   className="flex items-center gap-3 text-ink hover:text-terracotta transition-colors"
                 >
                   <span className="w-9 h-9 rounded-xl bg-cream border border-cream-border flex items-center justify-center text-terracotta">
                     <FiPhone className="w-4 h-4" />
                   </span>
-                  <span className="font-medium">{ROHIT_PROFILE.phone}</span>
+                  <span className="font-medium">{profile.phone}</span>
                 </a>
                 <div className="flex items-center gap-3 text-ink-muted">
                   <span className="w-9 h-9 rounded-xl bg-cream border border-cream-border flex items-center justify-center text-terracotta">
                     <FiMapPin className="w-4 h-4" />
                   </span>
-                  <span>{ROHIT_PROFILE.location}</span>
+                  <span>{profile.location}</span>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-3 mt-8 pt-6 border-t border-cream-border">
               <a
-                href={ROHIT_PROFILE.github}
+                href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream border border-cream-border text-xs font-semibold text-ink hover:border-terracotta transition-colors"
@@ -225,7 +228,7 @@ export default function FaqAndContact() {
                 <span>GitHub</span>
               </a>
               <a
-                href={ROHIT_PROFILE.linkedin}
+                href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream border border-cream-border text-xs font-semibold text-ink hover:border-terracotta transition-colors"

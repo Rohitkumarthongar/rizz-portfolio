@@ -2,10 +2,14 @@
 
 import Link from 'next/link'
 import { FiGithub, FiArrowUpRight, FiCommand, FiFileText } from 'react-icons/fi'
-import { ROHIT_PROFILE } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 import { triggerCommandPalette } from './CommandPalette'
 
 export default function PortfolioHeader() {
+  const {
+    data: { profile },
+  } = usePortfolioCms()
+
   return (
     <header className="w-full pt-5 pb-3 px-4 sm:px-8 relative z-30">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
@@ -58,7 +62,7 @@ export default function PortfolioHeader() {
             <span>K</span>
           </button>
           <a
-            href={ROHIT_PROFILE.github}
+            href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-terracotta transition-colors"

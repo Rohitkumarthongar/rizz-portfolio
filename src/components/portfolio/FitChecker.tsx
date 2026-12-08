@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { FiCheckCircle, FiInfo, FiArrowUpRight, FiSliders } from 'react-icons/fi'
-import { DOMAIN_PROJECTS } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 interface CapabilityRule {
   label: string
@@ -60,6 +60,9 @@ const PRESETS = [
 ]
 
 export default function FitChecker() {
+  const {
+    data: { projects },
+  } = usePortfolioCms()
   const [input, setInput] = useState(PRESETS[0].text)
 
   const analysis = useMemo(() => {
@@ -68,7 +71,7 @@ export default function FitChecker() {
       rule.keywords.some((kw) => normalized.includes(kw))
     )
 
-    const matchedProjects = DOMAIN_PROJECTS.map((project) => {
+    const matchedProjects = projects.map((project) => {
       const haystack =
         `${project.title} ${project.subtitle} ${project.shortSummary} ${project.commonTools.join(' ')} ${project.engineeredOn.join(' ')}`.toLowerCase()
       const hits = haystack
@@ -110,10 +113,10 @@ export default function FitChecker() {
       score: rawScore,
       verdict,
       matchedCapabilities,
-      matchedProjects: matchedProjects.length > 0 ? matchedProjects : DOMAIN_PROJECTS.slice(0, 2),
+      matchedProjects: matchedProjects.length > 0 ? matchedProjects : projects.slice(0, 2),
       notes,
     }
-  }, [input])
+  }, [input, projects])
 
   return (
     <section id="fit-checker" className="py-20 sm:py-24 bg-cream-sand/55 border-y border-cream-border">

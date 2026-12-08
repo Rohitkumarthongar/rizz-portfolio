@@ -2,9 +2,13 @@
 
 import { motion } from 'framer-motion'
 import IsometricCityPanorama from './IsometricCityPanorama'
-import { ROHIT_PROFILE } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 export default function HeroPanorama() {
+  const {
+    data: { profile },
+  } = usePortfolioCms()
+
   return (
     <section className="relative pt-6 sm:pt-10 overflow-hidden bg-cream">
       <div className="editorial-container relative z-20 text-center">
@@ -17,7 +21,7 @@ export default function HeroPanorama() {
         >
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>
-            {ROHIT_PROFILE.fullName} · {ROHIT_PROFILE.company} ·{' '}
+            {profile.fullName} · {profile.company} ·{' '}
             <strong className="font-semibold text-terracotta">Open for Freelance</strong>
           </span>
         </motion.div>
@@ -47,7 +51,7 @@ export default function HeroPanorama() {
           transition={{ duration: 0.6, delay: 0.16 }}
           className="mt-4 text-sm sm:text-base md:text-lg text-ink-muted max-w-2xl mx-auto font-medium"
         >
-          {ROHIT_PROFILE.heroSubline}
+          {profile.heroSubline}
         </motion.p>
       </div>
 

@@ -2,9 +2,13 @@
 
 import { motion } from 'framer-motion'
 import { FiCheck, FiArrowRight, FiBriefcase } from 'react-icons/fi'
-import { FREELANCE_PACKAGES } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 export default function FreelanceEngagement() {
+  const {
+    data: { freelancePackages },
+  } = usePortfolioCms()
+
   return (
     <section id="freelance" className="py-20 sm:py-24 bg-cream border-t border-cream-border/70">
       <div className="editorial-container">
@@ -38,7 +42,7 @@ export default function FreelanceEngagement() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {FREELANCE_PACKAGES.map((pkg, idx) => (
+          {freelancePackages.map((pkg, idx) => (
             <motion.article
               key={pkg.id}
               initial={{ opacity: 0, y: 18 }}

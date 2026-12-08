@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import '../styles/globals.css'
 import { ThemeProvider } from '@/providers/ThemeProvider'
+import { PortfolioCmsProvider } from '@/context/PortfolioCmsContext'
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -46,7 +47,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
       <body className="font-sans bg-cream text-ink selection:bg-terracotta/20 selection:text-ink">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <PortfolioCmsProvider>{children}</PortfolioCmsProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

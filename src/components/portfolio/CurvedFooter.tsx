@@ -3,9 +3,13 @@
 import Link from 'next/link'
 import { FiArrowRight, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
 import IsometricCityPanorama from './IsometricCityPanorama'
-import { ROHIT_PROFILE } from '@/data/rohitPortfolio'
+import { usePortfolioCms } from '@/context/PortfolioCmsContext'
 
 export default function CurvedFooter() {
+  const {
+    data: { profile, projects },
+  } = usePortfolioCms()
+
   return (
     <footer className="relative bg-cream pt-10 overflow-hidden">
       <div className="relative bg-espresso text-cream rounded-t-[42px] sm:rounded-t-[68px] pt-16 sm:pt-20">
@@ -25,12 +29,12 @@ export default function CurvedFooter() {
                 Build clean. Ship fast.
               </h2>
               <p className="text-sm text-cream/70 mt-3 max-w-sm leading-relaxed">
-                {ROHIT_PROFILE.fullName} — {ROHIT_PROFILE.role}. Reachable anytime at{' '}
+                {profile.fullName} — {profile.role}. Reachable anytime at{' '}
                 <a
-                  href={`mailto:${ROHIT_PROFILE.email}`}
+                  href={`mailto:${profile.email}`}
                   className="text-cream underline decoration-terracotta underline-offset-4"
                 >
-                  {ROHIT_PROFILE.email}
+                  {profile.email}
                 </a>
                 .
               </p>
@@ -87,46 +91,18 @@ export default function CurvedFooter() {
                   Flagship Repos
                 </p>
                 <ul className="space-y-2.5 text-cream/75">
-                  <li>
-                    <a
-                      href="https://github.com/Rohitkumarthongar/AgencyOS"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-cream transition-colors"
-                    >
-                      AgencyOS
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://github.com/Rohitkumarthongar/Multi-School-ERP"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-cream transition-colors"
-                    >
-                      SchoolOS
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://github.com/Rohitkumarthongar/suvrnika-android"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-cream transition-colors"
-                    >
-                      Suvarnika Android
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://github.com/Rohitkumarthongar/UPI-Manager-"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-cream transition-colors"
-                    >
-                      UPI Manager
-                    </a>
-                  </li>
+                  {projects.slice(0, 4).map((proj) => (
+                    <li key={proj.id}>
+                      <a
+                        href={proj.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-cream transition-colors"
+                      >
+                        {proj.title}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -137,7 +113,7 @@ export default function CurvedFooter() {
                 <ul className="space-y-2.5 text-cream/75">
                   <li>
                     <a
-                      href={ROHIT_PROFILE.github}
+                      href={profile.github}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 hover:text-cream transition-colors"
@@ -147,7 +123,7 @@ export default function CurvedFooter() {
                   </li>
                   <li>
                     <a
-                      href={ROHIT_PROFILE.linkedin}
+                      href={profile.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 hover:text-cream transition-colors"
@@ -157,11 +133,16 @@ export default function CurvedFooter() {
                   </li>
                   <li>
                     <a
-                      href={`mailto:${ROHIT_PROFILE.email}`}
+                      href={`mailto:${profile.email}`}
                       className="inline-flex items-center gap-2 hover:text-cream transition-colors"
                     >
                       <FiMail className="w-3.5 h-3.5" /> Email
                     </a>
+                  </li>
+                  <li>
+                    <Link href="/admin" className="text-cream/60 hover:text-cream transition-colors">
+                      Admin CMS
+                    </Link>
                   </li>
                 </ul>
               </div>
@@ -170,7 +151,7 @@ export default function CurvedFooter() {
 
           <div className="mt-14 pt-6 border-t border-espresso-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/55">
             <p>
-              © {new Date().getFullYear()} {ROHIT_PROFILE.fullName} · Built in Jaipur, India
+              © {new Date().getFullYear()} {profile.fullName} · Built in Jaipur, India
             </p>
             <p>ERPNext &amp; Frappe · Kotlin &amp; Flutter · Next.js · Press ⌘K</p>
           </div>
