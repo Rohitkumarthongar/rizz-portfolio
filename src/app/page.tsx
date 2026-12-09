@@ -11,10 +11,12 @@ import FaqAndContact from '@/components/portfolio/FaqAndContact'
 import CurvedFooter from '@/components/portfolio/CurvedFooter'
 import FloatingDock from '@/components/portfolio/FloatingDock'
 import CommandPalette from '@/components/portfolio/CommandPalette'
+import SeoStructuredData from '@/components/portfolio/SeoStructuredData'
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-cream text-ink relative">
+      <SeoStructuredData />
       <PortfolioHeader />
       <HeroPanorama />
       <StackStrip />

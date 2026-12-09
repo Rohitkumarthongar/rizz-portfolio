@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import '../styles/globals.css'
 import { ThemeProvider } from '@/providers/ThemeProvider'
 import { PortfolioCmsProvider } from '@/context/PortfolioCmsContext'
+import { getSiteUrl } from '@/lib/siteUrl'
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -16,21 +17,66 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500', '600'],
 })
 
+const siteUrl = getSiteUrl()
+
 export const metadata: Metadata = {
-  title: 'Rohit Kumar Soni — ERPNext, Android & Full-Stack Developer',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Rohit Kumar Soni (Rohit Kumar Thongar) — ERPNext, Android & Full-Stack Developer',
+    template: '%s | Rohit Kumar Soni',
+  },
   description:
-    'Portfolio of Rohit Kumar Soni (Rohit Kumar Thongar). Building ERPNext & Frappe systems, native Android & Flutter apps, and full-stack web applications.',
+    'Official portfolio of Rohit Kumar Soni (Rohit Kumar Thongar). ERPNext & Frappe v16 Techno-Functional Developer, Kotlin Android & Flutter app builder, Next.js engineer, and freelance consultant based in Jaipur, India.',
   keywords: [
     'Rohit Kumar Soni',
     'Rohit Kumar Thongar',
-    'ERPNext',
-    'Frappe',
-    'Android',
-    'Kotlin',
-    'Flutter',
-    'Next.js',
-    'Full-Stack Developer',
+    'Rohit Soni',
+    'Rohitkumarthongar',
+    'ERPNext Developer India',
+    'Frappe v16 Developer',
+    'Freelance ERPNext Consultant',
+    'Kotlin Jetpack Compose Developer',
+    'Flutter Developer Jaipur',
+    'Next.js Full-Stack Developer',
+    'WhatsApp Cloud API Frappe',
+    'TallyPrime ERPNext Integration',
+    'Hybrowlabs Technologies',
   ],
+  authors: [{ name: 'Rohit Kumar Soni', url: 'https://github.com/Rohitkumarthongar' }],
+  creator: 'Rohit Kumar Soni',
+  publisher: 'Rohit Kumar Soni',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: siteUrl,
+    siteName: 'Rohit Kumar Soni — Portfolio',
+    title: 'Rohit Kumar Soni — ERPNext, Android & Full-Stack Developer',
+    description:
+      'ERPNext & Frappe v16 systems, native Kotlin & Flutter apps, Next.js portals, and freelance consulting by Rohit Kumar Soni.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rohit Kumar Soni — ERPNext, Android & Full-Stack Developer',
+    description:
+      'Explore AgencyOS, SchoolOS, GymOS, Suvarnika Android, UPI Manager, Frapkeys & WhatsApp for Frappe by Rohit Kumar Soni.',
+  },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 }
 
 export const viewport: Viewport = {
